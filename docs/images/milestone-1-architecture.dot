@@ -1,0 +1,74 @@
+
+digraph Architecture {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.55",
+         splines=ortho, fontname="Arial", labelloc="t",
+         label="MILESTONE 1 | IMPLEMENTED SYSTEM ARCHITECTURE\nIndependent restaurant ingestion and recipe retrieval workflows",
+         fontsize=20];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10,
+        color="#526477", penwidth=1.3, margin="0.16,0.10"];
+  edge [color="#526477", penwidth=1.2, arrowsize=0.7];
+
+  subgraph cluster_rest {
+    label="01  RESTAURANT DATA INGESTION"; fontsize=13; fontname="Arial Bold";
+    color="#8A9AA9"; style="rounded"; penwidth=1.3;
+    r0 [label="Raw California Restaurant Dataset", fillcolor="#E8F1FA"];
+    r1 [label="Restaurant Loader\nrestaurant_loader.py", fillcolor="#EAF3E6"];
+    r2 [label="Batch Processing\nStable IDs | Resume | Retry", fillcolor="#EAF3E6"];
+    r3 [label="IBM Granite 4 H Small\nStructured LLM extraction", fillcolor="#EAF3E6"];
+    r4 [label="JSON parsing + metadata enrichment\nRestaurant Pydantic validation", fillcolor="#EAF3E6"];
+    r5 [label="restaurants.json\nValidated records", fillcolor="#FFF3D9"];
+    r6 [label="restaurant_extraction_errors.json\nFailed records and error details", fillcolor="#FFF3D9"];
+    r0 -> r1 -> r2 -> r3 -> r4 -> r5;
+    r2 -> r6 [style=dashed];
+  }
+
+  subgraph cluster_recipe {
+    label="02  RECIPE DATA INGESTION"; fontsize=13; fontname="Arial Bold";
+    color="#8A9AA9"; style="rounded"; penwidth=1.3;
+    p0 [label="Recipes.json", fillcolor="#E8F1FA"];
+    p1 [label="Recipe image dataset", fillcolor="#E8F1FA"];
+    p2 [label="recipe_loader.py\nRecipe Pydantic validation", fillcolor="#EAF3E6"];
+    p3 [label="Image association by recipe ID\nDuplicate / missing / unmatched checks", fillcolor="#EAF3E6"];
+    p4 [label="Validated Recipe Objects", fillcolor="#FFF3D9"];
+    p0 -> p2; p1 -> p2; p2 -> p3 -> p4;
+  }
+
+  subgraph cluster_text {
+    label="03  RECIPE TEXT RETRIEVAL"; fontsize=13; fontname="Arial Bold";
+    color="#8A9AA9"; style="rounded"; penwidth=1.3;
+    t0 [label="Validated recipe text", fillcolor="#E8F1FA"];
+    t1 [label="TF-IDF\nKeyword retrieval", fillcolor="#EAF3E6"];
+    t2 [label="all-MiniLM-L6-v2\n384-D semantic embeddings", fillcolor="#EAF3E6"];
+    t3 [label="Reciprocal Rank Fusion (RRF)", fillcolor="#EAF3E6"];
+    t4 [label="Hybrid text retrieval results", fillcolor="#FFF3D9"];
+    t0 -> t1 -> t3 -> t4; t0 -> t2 -> t3;
+  }
+
+  subgraph cluster_image {
+    label="04  RECIPE IMAGE EMBEDDING & RETRIEVAL"; fontsize=13; fontname="Arial Bold";
+    color="#8A9AA9"; style="rounded"; penwidth=1.3;
+    i0 [label="Recipe images", fillcolor="#E8F1FA"];
+    i1 [label="CLIP ViT-B/32\n512-D image embeddings", fillcolor="#EAF3E6"];
+    i2 [label="recipe_image_embeddings.npz\nrecipe_image_metadata.json", fillcolor="#FFF3D9"];
+    i3 [label="Query image encoded with CLIP", fillcolor="#E8F1FA"];
+    i4 [label="Cosine similarity\nImage-to-image ranking", fillcolor="#EAF3E6"];
+    i0 -> i1 -> i2 -> i4;
+    i3 -> i4;
+  }
+
+  subgraph cluster_eval {
+    label="05  INITIAL RETRIEVAL EVALUATION"; fontsize=13; fontname="Arial Bold";
+    color="#8A9AA9"; style="rounded"; penwidth=1.3;
+    e0 [label="Text retrieval\n7 labelled queries | Precision@5", fillcolor="#F0E9F7"];
+    e1 [label="Image retrieval\nSeparate image-to-image testing", fillcolor="#F0E9F7"];
+  }
+
+  p4 -> t0;
+  p1 -> i0;
+  t4 -> e0;
+  i4 -> e1;
+
+  note [shape=plaintext, fontname="Arial", fontsize=9, fontcolor="#526477",
+        label="Milestone 1 does not include review-data ingestion, multimodal fusion, or a unified recommendation pipeline."];
+  e0 -> note [style=invis]; e1 -> note [style=invis];
+}
