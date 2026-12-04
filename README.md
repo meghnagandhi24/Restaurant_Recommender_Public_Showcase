@@ -55,6 +55,12 @@ A natural-language query retrieves restaurant articles and recipe images through
 
 These are configured retrieval weights, not accuracy measurements. Hybrid text ranking and multimodal score fusion are separate retrieval strategies. Experiments examine ranking behavior, visual similarity and metadata filtering.
 
+### Interactive retrieval demonstration
+
+The portfolio retrieval lab displays recorded fusion experiments and ranked candidates. The screenshot below shows the text-heavy configuration.
+
+![Multimodal retrieval lab showing text-weighted ranked results](docs/images/multimodal-retrieval-demo.png)
+
 ## 2. Multi-Agent Food Recommendation — Milestone 4
 
 A collaborative recommendation application orchestrating six specialized AI agents using LangGraph. The workflow combines sequential and parallel execution with shared state to generate personalized recommendations.
@@ -71,6 +77,10 @@ A collaborative recommendation application orchestrating six specialized AI agen
 | Recommendation Agent | Synthesize insights into personalized recommendations |
 
 The profile and retrieval stages execute sequentially, followed by parallel specialist analysis and final recommendation synthesis. A Gradio interface supports conversational interaction.
+
+### Working application
+
+![Multi-agent Gradio recommendation chatbot](docs/images/multi-agent-demo.png)
 
 **[Watch the Multi-Agent Food Recommendation demo on YouTube](https://youtu.be/JgOmf8Lwg1c)**
 
@@ -91,6 +101,10 @@ An MCP-enabled conversational restaurant discovery agent that dynamically discov
 - Gradio-based conversational interface.
 
 The architecture separates the AI host from the MCP tool server, enabling standardized access to restaurant discovery capabilities.
+
+### Working application
+
+![DineSense AI conversational restaurant discovery interface](docs/images/dinesense-demo.png)
 
 **[Watch the DineSense AI demo on YouTube](https://youtu.be/fgyKin20lSs)**
 
