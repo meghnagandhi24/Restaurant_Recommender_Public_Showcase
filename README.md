@@ -1,184 +1,120 @@
-# Multimodal RAG-Based Restaurant & Recipe Recommender
+# Multimodal RAG & Agentic Food Recommendation System
 
-An AI engineering project exploring structured data extraction, semantic search, hybrid retrieval, and image-based retrieval across restaurant and recipe datasets.
+**Generative AI · Multimodal RAG · Multi-Agent Orchestration · Model Context Protocol (MCP)**
 
-## Overview
+An implemented AI engineering project combining structured data extraction, multimodal retrieval, collaborative agent workflows and dynamic MCP-based tool integration for personalized restaurant and recipe recommendations.
 
-This project is being developed incrementally toward a multimodal Retrieval-Augmented Generation (RAG) recommendation system.
+## Project Evolution
 
-Milestone 1 establishes separate data-ingestion and retrieval foundations:
+| Milestone | Engineering focus |
+| --- | --- |
+| 1 | Structured data ingestion and validation |
+| 2 | Modality-specific embeddings and vector indexing |
+| 3 | Intelligent retrieval, multimodal score fusion and evaluation |
+| 4 | Six-agent food recommendation system |
+| 5 | DineSense AI — MCP-enabled conversational restaurant discovery |
 
-- LLM-based structured restaurant data extraction.
-- Recipe data ingestion and image association.
-- Keyword-based and semantic recipe text retrieval.
+All five milestones have been implemented as part of the project's engineering progression.
+
+## 1. Multimodal RAG — Milestones 1–3
+
+The retrieval foundation brings together restaurant descriptions, synthetic user reviews, recipes and recipe images.
+
+### Data foundation and embeddings
+
+- LLM-assisted structured extraction and schema validation.
+- Restaurant and recipe data preparation, including image association and metadata.
+- Text embeddings using Sentence Transformers (384 dimensions).
+- Visual embeddings using CLIP ViT-B/32 (512 dimensions).
+- Vector indexing and similarity search using ChromaDB.
+
+### End-to-end architecture
+
+![Multimodal RAG architecture](docs/images/end-to-end-architecture.svg)
+
+### Intelligent retrieval
+
+- Keyword-based and semantic text search.
 - Hybrid text ranking using Reciprocal Rank Fusion (RRF).
-- CLIP-based recipe image embeddings and image-to-image retrieval.
-- Initial retrieval evaluation.
+- Image-to-image and text-to-image similarity retrieval.
+- LLM-based retrieval experiments.
+- Metadata-aware filtering and configurable Top-K retrieval.
+- Weighted multimodal score fusion across text and image candidates.
 
-**Scope:** Restaurant ingestion and recipe retrieval are independent workflows. Recipe text and image retrieval are also separate. Multimodal fusion, unified recommendations, and LLM-generated recommendation responses are future work.
+### Multimodal score fusion
 
-## System Architecture
+A natural-language query retrieves restaurant articles and recipe images through modality-specific encoders. Configurable weights combine retrieval scores into a unified ranking.
 
-![Milestone 1 system architecture](docs/images/milestone-1-architecture.png)
+![Multimodal score fusion architecture](docs/images/fusion-architecture.svg)
 
-*The diagram represents implemented components only. It does not imply a unified restaurant-recipe pipeline or multimodal fusion.*
+| Fusion configuration | Text weight | Image weight |
+| --- | ---: | ---: |
+| Baseline | 60% | 40% |
+| Text-heavy | 80% | 20% |
+| Image-heavy | 30% | 70% |
 
-## Current Implementation — Milestone 1
+These are configured retrieval weights, not accuracy measurements. Hybrid text ranking and multimodal score fusion are separate retrieval strategies. Experiments examine ranking behavior, visual similarity and metadata filtering.
 
-### 1. Restaurant and Recipe Data Ingestion
+## 2. Multi-Agent Food Recommendation — Milestone 4
 
-**Restaurant ingestion**
-- Loads unstructured restaurant descriptions from the California restaurant dataset.
-- Uses IBM Granite 4 H Small for LLM-based structured extraction.
-- Parses model responses and enriches records with application-managed metadata.
-- Validates extracted records using the `Restaurant` Pydantic model.
-- Supports stable record identifiers, batch processing, resume/retry handling, and extraction-error tracking.
-- Saves successful records to `restaurants.json` and failed-record details to `restaurant_extraction_errors.json`.
+A collaborative recommendation application orchestrating six specialized AI agents using LangGraph. The workflow combines sequential and parallel execution with shared state to generate personalized recommendations.
 
-**Recipe ingestion**
-- Loads recipe records from `Recipes.json`.
-- Maps source records to the `Recipe` Pydantic model.
-- Associates recipe images using recipe IDs.
-- Checks for duplicate recipe IDs, missing images, and unmatched image files.
+![Multi-agent workflow architecture](docs/images/multi-agent-architecture.png)
 
-Pydantic models are also defined for reviews and review images. However, ingestion and processing of the synthetic user-review dataset have not yet been implemented.
+| Agent | Responsibility |
+| --- | --- |
+| User Profile Generator Agent | Understand user preferences and context |
+| Retriever Agent | Retrieve relevant restaurant and recipe candidates |
+| Food Trend Agent | Analyze food trends and cultural relevance |
+| Food Style Agent | Assess culinary preferences and flavor profiles |
+| Nutrition Agent | Evaluate dietary requirements |
+| Recommendation Agent | Synthesize insights into personalized recommendations |
 
-### 2. Recipe Text Retrieval
+The profile and retrieval stages execute sequentially, followed by parallel specialist analysis and final recommendation synthesis. A Gradio interface supports conversational interaction.
 
-- **TF-IDF:** Keyword-based retrieval using scikit-learn.
-- **Semantic Search:** Sentence Transformers (`all-MiniLM-L6-v2`, 384-dimensional embeddings).
-- **Hybrid Search:** Reciprocal Rank Fusion combines TF-IDF and semantic rankings.
+**[Watch the Multi-Agent Food Recommendation demo on YouTube](https://youtu.be/JgOmf8Lwg1c)**
 
-RRF currently combines the two text-retrieval rankings; it does not fuse text and image results.
+## 3. DineSense AI — Milestone 5
 
-### 3. Recipe Image Retrieval
+An MCP-enabled conversational restaurant discovery agent that dynamically discovers and selects tools based on user intent.
 
-- Uses CLIP (`openai/clip-vit-base-patch32`, ViT-B/32) to generate image embeddings.
-- Generates 512-dimensional representations for recipe images.
-- Persists embeddings in `recipe_image_embeddings.npz` and associated metadata in `recipe_image_metadata.json`.
-- Supports image-to-image similarity retrieval using cosine similarity.
+![DineSense AI architecture](docs/images/dinesense-architecture.png)
 
-Image retrieval is independent from text retrieval. Similarity scores are ranking signals, not probabilities.
+### Implemented capabilities
 
-### 4. Initial Retrieval Evaluation
+- Dynamic MCP tool discovery and selection.
+- ReAct-based reasoning and tool execution.
+- Restaurant information retrieval by name.
+- Mood and ambience-based restaurant recommendations.
+- Restaurant review retrieval.
+- Multi-turn conversational context.
+- Gradio-based conversational interface.
 
-Text retrieval was evaluated using seven manually labelled queries and Precision@5.
+The architecture separates the AI host from the MCP tool server, enabling standardized access to restaurant discovery capabilities.
 
-| Retrieval Approach | Average Precision@5 |
-|---|---:|
-| TF-IDF | 0.486 |
-| Semantic Search | 0.486 |
-| Hybrid Search (RRF) | **0.543** |
-
-**Observation:** Hybrid retrieval achieved the highest average Precision@5, approximately 11.8% higher than either baseline.
-
-This is an initial prototype benchmark based on a small manually labelled query set, not a production-scale evaluation. Image retrieval was tested separately and is not included in the text benchmark.
-
-See [`docs/retrieval-baseline.md`](docs/retrieval-baseline.md) for query-level evaluation details.
+**[Watch the DineSense AI demo on YouTube](https://youtu.be/fgyKin20lSs)**
 
 ## Technology Stack
 
 | Area | Technologies |
-|---|---|
-| Programming | Python |
-| Data modelling and validation | Pydantic |
-| LLM-based extraction | IBM watsonx.ai, IBM Granite 4 H Small |
-| Text embeddings | Sentence Transformers, all-MiniLM-L6-v2 |
-| Image embeddings | CLIP, ViT-B/32 |
-| Keyword retrieval | TF-IDF, scikit-learn |
-| Similarity search | Cosine similarity, NumPy |
-| Hybrid ranking | Reciprocal Rank Fusion |
-| Development | Jupyter Notebook, VS Code, Git |
+| --- | --- |
+| Language and validation | Python, Pydantic |
+| LLM integration | IBM watsonx.ai, IBM Granite |
+| Text and visual embeddings | Sentence Transformers, CLIP, PyTorch |
+| Vector retrieval | ChromaDB |
+| Keyword and hybrid ranking | TF-IDF, scikit-learn, RRF |
+| Agent orchestration | LangGraph |
+| Tool integration | MCP, FastMCP |
+| Application interface | Gradio |
 
-## Repository Structure
+## Engineering Highlights
 
-```text
-multimodal-rag-restaurant-recommender/
-├── docs/
-│   ├── images/
-│   │   └── milestone-1-architecture.png
-│   └── retrieval-baseline.md
-├── src/
-│   ├── domain/
-│   ├── ingestion/
-│   └── retrieval/
-├── tests/
-├── requirements.txt
-├── test_config.py
-└── .gitignore
-```
+- Structured and unstructured data integration.
+- Modality-specific retrieval and configurable ranking.
+- Stateful multi-agent orchestration with sequential and parallel execution.
+- Dynamic tool selection through a standardized protocol.
+- Working application demonstrations and documented retrieval experiments.
 
-Dataset files, generated embeddings, model caches, virtual environments, and environment secrets are kept outside version control.
+## About This Repository
 
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/meghnagandhi24/multimodal-rag-restaurant-recommender.git
-cd multimodal-rag-restaurant-recommender
-```
-
-### 2. Create and activate a virtual environment
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-### 4. Configure data and credentials
-
-The datasets and generated embeddings are not included in this repository. Place the required source files in the appropriate project data directories before running ingestion or retrieval workflows.
-
-Restaurant extraction also requires IBM watsonx.ai credentials and project configuration. Keep credentials in a local `.env` file and never commit that file.
-
-**Environment note:** Retrieval development and testing currently use Python 3.12. The IBM watsonx restaurant-ingestion workflow was developed and tested in a separate Python environment. A clean, unified cross-platform installation has not yet been validated.
-
-## Current Status
-
-**Milestone 1 — Initial Data and Retrieval Foundation**
-
-- [x] Restaurant data extraction and structured validation
-- [x] Restaurant batch processing, resume/retry, and error tracking
-- [x] Recipe ingestion and image association
-- [x] TF-IDF text retrieval
-- [x] Semantic text retrieval
-- [x] Hybrid text retrieval using RRF
-- [x] CLIP image embeddings
-- [x] Image-to-image similarity retrieval
-- [x] Initial text and image retrieval testing
-
-## Roadmap
-
-### Milestone 2 — Multimodal Retrieval
-- Integrate text and image retrieval workflows.
-- Explore multimodal ranking and fusion strategies.
-- Evaluate retrieval quality across modalities.
-
-### Milestone 3 — Vector Database and RAG
-- Integrate a vector database.
-- Implement context-aware retrieval.
-- Add grounded LLM-generated recommendations.
-
-### Milestone 4 — Intelligent Recommendations
-- Incorporate restaurant, recipe, and user-review context.
-- Explore personalised recommendation strategies.
-- Develop agentic recommendation workflows.
-
-### Milestone 5 — Evaluation and Deployment
-- Expand retrieval evaluation datasets and metrics.
-- Assess relevance, latency, and recommendation quality.
-- Develop a deployment-ready application.
-
-## Project Objective
-
-The long-term objective is to develop a modular multimodal AI recommendation architecture that brings together structured data, unstructured text, visual understanding, semantic retrieval, and LLM-powered reasoning.
-
-This repository documents the engineering progression from independent data-ingestion and retrieval foundations toward a unified multimodal RAG-based recommendation system.
+This repository is a public engineering showcase documenting the implemented system through architecture diagrams, technical summaries and application demonstrations. It is not a runnable source-code distribution. Source code, prompts, datasets, generated embeddings, credentials and private configuration are not included.
