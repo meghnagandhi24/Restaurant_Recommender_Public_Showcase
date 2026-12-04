@@ -61,6 +61,12 @@ The portfolio retrieval lab displays recorded fusion experiments and ranked cand
 
 ![Multimodal retrieval lab showing text-weighted ranked results](docs/images/multimodal-retrieval-demo.png)
 
+### Configurable multimodal score fusion
+
+![Text-heavy and image-heavy fusion weight configurations](docs/images/fusion-weights.svg)
+
+The percentages represent configured modality weights, not retrieval accuracy.
+
 ## 2. Multi-Agent Food Recommendation — Milestone 4
 
 A collaborative recommendation application orchestrating six specialized AI agents using LangGraph. The workflow combines sequential and parallel execution with shared state to generate personalized recommendations.
