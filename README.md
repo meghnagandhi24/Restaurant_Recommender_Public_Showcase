@@ -1,6 +1,6 @@
 # Multimodal RAG & Agentic Food Recommendation System
 
-**Meghana Gandhi | AI Architecture · Applied AI Engineering**
+**Meghana Gandhi | AI Architecture · AI Engineering**
 
 Traditional keyword search struggles to capture dining preferences such as mood, ambience, occasion and visual expectations. This project explores context-aware restaurant and recipe discovery through LLM-driven data engineering, multimodal retrieval, specialist AI agents and Model Context Protocol (MCP) integration.
 
